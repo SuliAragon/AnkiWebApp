@@ -1,0 +1,134 @@
+<!doctype html>
+<html lang="es">
+  <head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <meta name="description" content="Crea tarjetas de estudio y descarga tu mazo para Anki.">
+    <meta name="theme-color" content="#FAF9F5">
+    <title>Mazo · Generador de tarjetas Anki</title>
+    <link rel="stylesheet" href="./styles.css">
+    <script defer src="./anki.js"></script>
+    <script defer src="./pdf.js"></script>
+    <script defer src="./app.js"></script>
+  </head>
+  <body>
+    <header class="site-header">
+      <div class="container header-inner">
+        <a class="brand" href="./">
+          <span class="brand-icon" aria-hidden="true"><i></i></span>
+          Mazo<span class="brand-dot">.</span>
+        </a>
+        <button class="button button-quiet guide-button" id="open-guide" type="button">
+          <span class="help-icon" aria-hidden="true">?</span> Cómo importar en Anki
+        </button>
+      </div>
+    </header>
+
+    <main class="container">
+      <div class="intro">
+        <h1>Generador de tarjetas <em>Anki.</em></h1>
+        <p>Escribe tus preguntas y respuestas. Cuando tengas listo el mazo, descárgalo para estudiar en Anki.</p>
+      </div>
+
+      <section class="workspace" aria-label="Editor de tarjetas">
+        <form id="card-form" class="editor">
+          <div class="section-bar">
+            <h2 id="editor-title">Nueva tarjeta</h2>
+            <button class="button button-small button-quiet" id="cancel-edit" type="button" hidden>Cancelar edición</button>
+          </div>
+
+          <div class="field">
+            <label for="front">Pregunta</label>
+            <textarea id="front" rows="2" placeholder="¿Qué quieres recordar?" required></textarea>
+          </div>
+          <div class="field">
+            <label for="back">Respuesta</label>
+            <textarea id="back" rows="2" placeholder="Escribe la respuesta…" required></textarea>
+          </div>
+          <div class="field">
+            <label for="tags">Etiquetas <small>opcional</small></label>
+            <input id="tags" type="text" placeholder="Ej. redes, tai" aria-describedby="tags-hint">
+            <span id="tags-hint" class="sr-only">Separa las etiquetas por comas o espacios.</span>
+          </div>
+          <div class="editor-actions">
+            <button class="button button-primary" id="save-card" type="submit" aria-keyshortcuts="Control+Enter Meta+Enter">
+              <span id="save-icon" class="plus-icon" aria-hidden="true">+</span> <span id="save-label">Añadir tarjeta</span>
+            </button>
+          </div>
+        </form>
+
+        <section class="preview" aria-labelledby="preview-heading">
+          <div class="section-bar">
+            <h2 id="preview-heading">Vista previa</h2>
+            <div class="side-control" role="group" aria-label="Cara de la tarjeta">
+              <button id="show-front" type="button" aria-pressed="true">Anverso</button>
+              <button id="show-back" type="button" aria-pressed="false">Reverso</button>
+            </div>
+          </div>
+          <div class="preview-card" id="preview-card">
+            <span class="preview-label" id="preview-label">Pregunta</span>
+            <p class="preview-text is-placeholder" id="preview-text">Tu pregunta aparecerá aquí.</p>
+            <div class="preview-footer">
+              <ul class="preview-tags" id="preview-tags" aria-label="Etiquetas"></ul>
+              <button class="flip-button" id="flip-card" type="button" title="Girar tarjeta">
+                <span aria-hidden="true">↻</span><span class="sr-only">Girar tarjeta</span>
+              </button>
+            </div>
+          </div>
+          <p class="storage-note" id="storage-note"><span aria-hidden="true"></span> Guardado en este navegador</p>
+        </section>
+      </section>
+
+      <section class="deck" aria-labelledby="deck-heading">
+        <div class="deck-heading">
+          <div class="deck-title">
+            <h2 id="deck-heading">Mi mazo</h2>
+            <span id="card-count" class="card-count">0 tarjetas</span>
+          </div>
+          <div class="deck-actions">
+            <button class="button button-outline button-pdf" id="download-pdf" type="button" disabled>
+              <span class="download-icon" aria-hidden="true"></span> <span id="pdf-label">Descargar PDF</span>
+            </button>
+            <button class="button button-download" id="download-deck" type="button" disabled>
+              <span class="download-icon" aria-hidden="true"></span> Descargar para Anki
+            </button>
+          </div>
+        </div>
+        <p class="pdf-error" id="pdf-error" role="alert" hidden>No se ha podido crear el PDF. Vuelve a intentarlo.</p>
+        <div class="field deck-name-field">
+          <label for="deck-name">Nombre del mazo</label>
+          <input id="deck-name" type="text" value="Mi mazo" placeholder="Mi mazo">
+        </div>
+        <div class="empty-state" id="empty-state">
+          <p>Todavía no hay tarjetas en este mazo.</p>
+          <button class="button button-small button-outline" id="load-example" type="button">Cargar ejemplo de TAI</button>
+        </div>
+        <ul class="card-list" id="card-list" aria-label="Tarjetas del mazo" hidden></ul>
+      </section>
+      <p id="announcement" class="sr-only" role="status"></p>
+    </main>
+
+    <dialog id="guide" aria-labelledby="guide-title">
+      <div class="dialog-heading">
+        <h2 id="guide-title">Cómo importar en Anki</h2>
+        <form method="dialog"><button class="button button-small button-quiet" type="submit" autofocus>Cerrar</button></form>
+      </div>
+      <ol>
+        <li>Pulsa <strong>Descargar para Anki</strong> para obtener el archivo <code>.txt</code> del mazo.</li>
+        <li>En Anki de escritorio, abre <strong>Archivo → Importar</strong> y selecciona el archivo.</li>
+        <li>Elige el tipo de nota <strong>Básica</strong>. Comprueba que <strong>Pregunta</strong> corresponda a <strong>Anverso</strong> y <strong>Respuesta</strong> a <strong>Reverso</strong>.</li>
+        <li>Revisa la vista previa y pulsa <strong>Importar</strong>.</li>
+      </ol>
+      <p><a href="https://docs.ankiweb.net/manual/importing/text-files" target="_blank" rel="noopener noreferrer">Manual de importación de Anki</a></p>
+    </dialog>
+
+    <dialog id="delete-dialog" aria-labelledby="delete-title" aria-describedby="delete-description">
+      <div class="dialog-heading"><h2 id="delete-title">¿Eliminar tarjeta?</h2></div>
+      <p id="delete-description"></p>
+      <form method="dialog" class="dialog-actions">
+        <button class="button button-outline" value="cancel" autofocus>Cancelar</button>
+        <button class="button button-danger" value="delete">Eliminar</button>
+      </form>
+    </dialog>
+  </body>
+</html>
